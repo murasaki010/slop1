@@ -63,7 +63,7 @@ button:focus-visible{outline:3px solid #237959}
 <div class="row"><span id="count" class="counter"></span><button id="translate" class="action">翻译 →</button></div>
 </section>
 <section>
-<div class="row"><h2><span class="tag">02</span>降临派发言</h2><span class="minor">示例模式</span></div>
+<div class="row"><h2><span class="tag">02</span>降临派发言</h2><span class="minor" id="mode">Grok 4.7</span></div>
 <output id="result" for="source"></output>
 <div class="row"><button id="next" class="minor">↻ 换个例句</button><button id="copy" class="action">复制译文</button></div>
 </section>
@@ -81,9 +81,13 @@ const examples = [
 ];
 const $ = id => document.getElementById(id);
 const source = $('source'), result = $('result'), statusLine = $('status');
-const hint = '当前仅展示预设例句，接入翻译接口后即可翻译自定义内容。';
-let index = 0;
+const hint = '按 Ctrl / ⌘ + Enter 翻译。输入将发送至第三方模型服务，请勿填写敏感信息。';
+let index = 0, request;
 function update() {
+  request?.abort();
+  request = null;
+  $('mode').textContent = 'Grok 4.7';
+  $('translate').textContent = '翻译 →';
   $('count').textContent = `${source.value.length} / 1000`;
   $('translate').disabled = !source.value.trim();
   $('clear').disabled = !source.value;
@@ -91,21 +95,50 @@ function update() {
   $('copy').disabled = true;
   statusLine.textContent = hint;
 }
-function translate() {
-  const match = examples.find(item => item[1] === source.value.trim());
-  if (!match) {
-    statusLine.textContent = '翻译接口尚未接入，请先点击下方例句体验。';
-    return;
+async function translate() {
+  const text = source.value.trim();
+  if (!text || request) return;
+  update();
+  const active = request = new AbortController();
+  const timer = setTimeout(() => active.abort(), 90000);
+  $('translate').disabled = true;
+  $('translate').textContent = '翻译中…';
+  statusLine.textContent = '正在请 Grok 4.7 改写，请稍候…';
+  try {
+    const response = await fetch('https://chat.yukar.icu:8444/slop1/translate', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({text}), signal: active.signal
+    });
+    if (request !== active) return;
+    if (response.status === 429) {
+      statusLine.textContent = '已达到每分钟或每日翻译上限，请稍后再试。';
+      return;
+    }
+    if (!response.ok) throw new Error();
+    const {translation} = await response.json();
+    if (request !== active) return;
+    if (!translation) throw new Error();
+    result.textContent = translation;
+    $('copy').disabled = false;
+    statusLine.textContent = hint;
+  } catch {
+    if (request === active) statusLine.textContent = '翻译服务暂时不可用或请求超时，请稍后重试。';
+  } finally {
+    clearTimeout(timer);
+    if (request === active) {
+      request = null;
+      $('translate').disabled = false;
+      $('translate').textContent = '翻译 →';
+    }
   }
-  result.textContent = match[2];
-  $('copy').disabled = false;
-  statusLine.textContent = hint;
 }
 function show(i) {
   index = i;
   source.value = examples[i][1];
   update();
-  translate();
+  $('mode').textContent = '预设例句';
+  result.textContent = examples[i][2];
+  $('copy').disabled = false;
 }
 examples.forEach(([name], i) => {
   const button = document.createElement('button');
@@ -132,7 +165,7 @@ $('copy').onclick = async () => {
     statusLine.textContent = '译文已选中，请手动复制。';
   }
 };
-show(0);
+update();
 </script>
 </body>
 </html>
