@@ -2,14 +2,16 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI 降临派翻译器</title>
+<title>降临派翻译器</title>
 <style>
 body { max-width: 48rem; margin: 1rem auto; padding: 0 1rem; }
 textarea { display: block; box-sizing: border-box; width: 100%; font-size: 16px; line-height: 1.5; }
 button { margin: .6rem 0; }
 </style>
+<h1>降临派翻译器</h1>
 <textarea id="source" rows="8" maxlength="1000" aria-label="原文" placeholder="输入原文（请勿输入敏感信息）"></textarea>
 <button id="translate" disabled>翻译</button>
+<button id="example">例句</button>
 <textarea id="result" rows="8" readonly aria-label="译文" placeholder="译文" aria-live="polite"></textarea>
 <script>
 const source = document.querySelector('#source');
@@ -23,6 +25,20 @@ function reset() {
   button.disabled = !source.value.trim();
   button.textContent = '翻译';
 }
+const examples = [
+  ['我们组研究了三年的问题，AI 一下午就解决了。', '我们组研究了三年的问题，一下午就被ai大人借过了[笑哭]'],
+  ['我天天吐槽同事用 AI 写周报，结果今天我也用上了。', '天天吐槽同事用ai大人写周报，不妨碍我今天也用上了[汤圆]'],
+  ['AI 花了整整一个月才解决这个问题。', '居然花了幼年期ai大人一个月 你已经足以自傲了[笑哭]'],
+  ['半年前我还能出题难倒 AI，现在已经跟不上了。', '半年前还能给ai出难题呢，现在已经被借过了'],
+  ['数学家们还在讨论，AI 已经解出来了。', '人类顶尖数学家们：（疯狂思考）（疯狂讨论）\nGPT：借过一下']
+];
+let exampleIndex = 0;
+document.querySelector('#example').onclick = () => {
+  reset();
+  [source.value, result.value] = examples[exampleIndex];
+  button.disabled = false;
+  exampleIndex = (exampleIndex + 1) % examples.length;
+};
 source.oninput = reset;
 source.onkeydown = e => {
   if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && !e.isComposing) {
