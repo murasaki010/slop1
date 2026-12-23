@@ -73,6 +73,8 @@ button:focus-visible{outline:3px solid #237959}
 </main>
 <script>
 const examples = [
+  ['论文致谢','AI 把我研究了三年的问题解决了，我还得感谢它。','研究三年最后轮到我给ai大人写致谢了[汤圆]'],
+  ['注意力','AI 比我更能集中注意力。','注意到ai大人的注意力确实比我强[思考]'],
   ['学编程','我准备明天开始学编程。','让ai大人再狂一个晚上，明天我就开始学编程了[doge]'],
   ['考试','我还没读完题，AI 已经交卷了。','ai大人交卷的时候，我跟题干还在打得有来有回[三三老师表情包_我躺]'],
   ['数学难题','这道题 AI 花了十分钟才解出来。','题目小弟，居然拖了幼年期ai大人整整十分钟，你已经足以自傲了[笑哭]'],
@@ -82,7 +84,7 @@ const examples = [
 const $ = id => document.getElementById(id);
 const source = $('source'), result = $('result'), statusLine = $('status');
 const hint = '按 Ctrl / ⌘ + Enter 翻译。输入将发送至第三方模型服务，请勿填写敏感信息。';
-let index = 0, request;
+let index = -1, request;
 function update() {
   request?.abort();
   request = null;
