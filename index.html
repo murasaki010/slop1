@@ -13,6 +13,7 @@ button { margin: .6rem 0; }
 <button id="translate" disabled>翻译</button>
 <button id="example">例句</button>
 <textarea id="result" rows="8" readonly aria-label="译文" placeholder="译文" aria-live="polite"></textarea>
+<script src="examples.js"></script>
 <script>
 const source = document.querySelector('#source');
 const button = document.querySelector('#translate');
@@ -25,19 +26,19 @@ function reset() {
   button.disabled = !source.value.trim();
   button.textContent = '翻译';
 }
-const examples = [
-  ['我们组研究了三年的问题，AI 一下午就解决了。', '我们组研究了三年的问题，一下午就被ai大人借过了[笑哭]'],
-  ['我天天吐槽同事用 AI 写周报，结果今天我也用上了。', '天天吐槽同事用ai大人写周报，不妨碍我今天也用上了[汤圆]'],
-  ['AI 花了整整一个月才解决这个问题。', '居然花了幼年期ai大人一个月 你已经足以自傲了[笑哭]'],
-  ['半年前我还能出题难倒 AI，现在已经跟不上了。', '半年前还能给ai出难题呢，现在已经被借过了'],
-  ['数学家们还在讨论，AI 已经解出来了。', '人类顶尖数学家们：（疯狂思考）（疯狂讨论）\nGPT：借过一下']
-];
-let exampleIndex = 0;
+const remaining = [];
+let lastExample;
 document.querySelector('#example').onclick = () => {
+  if (!remaining.length) {
+    remaining.push(...examples);
+  }
+  let i = Math.floor(Math.random() * remaining.length);
+  if (remaining[i][1] === lastExample) i = (i + 1) % remaining.length;
+  const [pair] = remaining.splice(i, 1);
   reset();
-  [source.value, result.value] = examples[exampleIndex];
+  [source.value, result.value] = pair;
+  lastExample = result.value;
   button.disabled = false;
-  exampleIndex = (exampleIndex + 1) % examples.length;
 };
 source.oninput = reset;
 source.onkeydown = e => {
